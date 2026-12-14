@@ -1292,6 +1292,11 @@ trait RLT_HubTrait
                 : RLT_Text::t('ℹ️ No IP address entered yet — nothing is read.');
         }
         $seen = (int)$this->ReadAttributeInteger('LastSeenAt');
+        // Verbund-Regel „IP-Gerät nicht erreichbar“ (14.12.2026): Host nennen und
+        // auf eine geänderte Adresse hinweisen (z. B. neue DHCP-Zuteilung).
+        if (static::TRANSPORT === 'tcp' && $this->GetStatus() === 201) {
+            return RLT_Text::t('⚠️ Device at %s not reachable or no valid response (last valid response: %s). Has the address changed? A fixed address in the router is recommended. "Test connection now" shows the reason.', $target, $seen === 0 ? RLT_Text::t('none yet') : RLT_Text::time($seen));
+        }
         if ($seen === 0) {
             return RLT_Text::t('⚠️ Connected to %s, but no valid response received yet. "Test connection now" shows the reason.', $target);
         }
@@ -1456,7 +1461,7 @@ trait RLT_HubTrait
             'expanded' => false,
             'items'    => array_merge([
                 ['type' => 'Label', 'caption' => RLT_Text::t('%s version %s — verification status per device type: see below.', static::MODULE_NAME, $version)],
-                ['type' => 'Label', 'caption' => RLT_Text::t('Provides the NRG-Stack contract Type=>\'ventilation\' (contractVersion 1.0, agreed with the EMS). Read-only — the module does not control the system.')],
+                ['type' => 'Label', 'caption' => RLT_Text::t('Provides the NRG-Stack contract Type=>\'ventilation\' (contractVersion 1.1, agreed with the EMS). Read-only — the module does not control the system.')],
                 ['type' => 'Label', 'caption' => $transportNote],
                 ['type' => 'Label', 'caption' => RLT_Text::t('If a query fails, the instance status shows "Connection error" and a single message appears in the Symcon log. "Test connection now" shows the reason.')],
             ], $notes),
@@ -1527,7 +1532,9 @@ trait RLT_HubTrait
         $this->SetStatus(201);
         // Dauerhaft loggen, aber nur beim Übergang — nicht bei jedem Takt.
         if ($previous !== 201) {
-            $this->LogMessage(RLT_Text::t('System not reachable or no valid response%s.', $this->rltFailureReason($mb)), KL_WARNING);
+            $this->LogMessage(static::TRANSPORT === 'tcp'
+                ? RLT_Text::t('Device at %s not reachable or no valid response%s. Has the address changed? A fixed address in the router is recommended.', $this->rltConnectionTarget(), $this->rltFailureReason($mb))
+                : RLT_Text::t('System not reachable or no valid response%s.', $this->rltFailureReason($mb)), KL_WARNING);
         }
     }
 

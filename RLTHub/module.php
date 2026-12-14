@@ -16,7 +16,7 @@ class RLTHub extends IPSModule
     public const DEFAULT_DEVICE = 'robatherm_truecontrol';
     public const TRANSPORT = 'tcp';
 
-    public const NEWS_VERSION = '0.7.0';
+    public const NEWS_VERSION = '0.7.1';
     public const FORUM_THREAD_URL = 'https://community.symcon.de/t/modul-nrg-stack-rlthub-lueftungsanlagen-rlt-kwl-per-modbus-anbinden-robatherm-truecontrol-proxon-fwt/144442';
     public const LICENSE_URL = 'https://github.com/DG65/NRGRLTHub/blob/beta/LICENSE';
     public const PURPOSE = [
@@ -25,6 +25,7 @@ class RLTHub extends IPSModule
         'The module only reads — it does not control the system.',
     ];
     public const NEWS = [
+        '• 🆕 If a system is not reachable, the form and the log now name its address and point out that it may have changed (a fixed address in the router is recommended).',
         '• 🆕 New device type: Helios KWL easyControls via the network gateway (Modbus TCP, fixed port 502 and unit ID 180). Provides outdoor, supply, extract and exhaust air temperature, calculated heat recovery efficiency, fan speed in %, fan stage, manual mode, collective fault signal and time remaining until the filter change. The module only reads: it writes just the name of the variable to read.',
         '• ⚠️ Not yet checked on any Helios device (based on the Helios document for the gateway). The network search cannot find these devices; enter the IP address by hand. Details in the panel "Documentation & help". Test reports are welcome.',
     ];

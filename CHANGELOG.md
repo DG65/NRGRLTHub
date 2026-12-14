@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 (14.12.2026)
+
+- **Nicht erreichbares Gerät (nur Modbus TCP):** Formular-Statuszeile und Protokollmeldung nennen jetzt Host, Port und Unit-ID und fragen „Hat sich die Adresse geändert? Feste Adresse im Router empfohlen.“; die Statuszeile nennt außerdem die letzte gültige Antwort. Verbund-Regel vom 14.12.2026 (Anlass: neue DHCP-Adressen). Status 201 und `reachable=false` gab es schon vorher. Keine Adresssuche, kein Netzscan.
+- Doku-Panel nennt die richtige Vertragsversion (`ventilation` 1.1 statt 1.0).
+
 ## 0.7.0 (22.11.2026)
 
 - **Neuer Gerätetyp: Helios KWL easyControls über das Netzwerk-Gateway** (RLTHub, Modbus TCP). Das Gateway arbeitet nicht mit Registeradressen, sondern mit Variablen („vXXXXX“, Herstellerdokument „Modbus Gateway TCP/IP – easyControls“, ab Gerätesoftware 2.01): Der Name wird ab Registeradresse 1 geschrieben, danach liefert das Lesen ab Adresse 1 „vXXXXX=Wert“. Das ist die Anbindung, die vermutlich auch das nicht mehr gepflegte Helios-Modul der Community nutzte; kein Code daraus übernommen (GPL-3.0), Neubau nach dem Herstellerdokument. Port 502 und Unit-ID 180 sind laut Hersteller fest und werden für diesen Gerätetyp erzwungen (die Formularwerte gelten nicht).

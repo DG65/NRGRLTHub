@@ -724,7 +724,10 @@ $GLOBALS['RLT_RUNLEVEL'] = KR_READY;
 $GLOBALS['RLT_LOG'] = [];
 $hl = new TestHub(942); $hl->Create(); $hl->props['Host'] = '192.0.2.1'; $hl->ApplyChanges(); $hl->mb = new FakeModbus();
 $hl->ReadValues(); $hl->ReadValues(); $hl->ReadValues();
-check("Ausfall wird einmalig im Symcon-Protokoll vermerkt (nicht bei jedem Takt), über \$this->LogMessage() mit KL_WARNING", count($GLOBALS['RLT_LOG']) === 1 && $GLOBALS['RLT_LOG'][0][0] === 'RLTHub' && $GLOBALS['RLT_LOG'][0][2] === KL_WARNING && $GLOBALS['RLT_LOG'][0][3] === 942 && strpos($GLOBALS['RLT_LOG'][0][1], 'Anlage nicht erreichbar') !== false, json_encode($GLOBALS['RLT_LOG']));
+check("Ausfall wird einmalig im Symcon-Protokoll vermerkt (nicht bei jedem Takt), über \$this->LogMessage() mit KL_WARNING", count($GLOBALS['RLT_LOG']) === 1 && $GLOBALS['RLT_LOG'][0][0] === 'RLTHub' && $GLOBALS['RLT_LOG'][0][2] === KL_WARNING && $GLOBALS['RLT_LOG'][0][3] === 942 && strpos($GLOBALS['RLT_LOG'][0][1], 'Gerät unter 192.0.2.1:502 (Unit-ID 1) nicht erreichbar') !== false && strpos($GLOBALS['RLT_LOG'][0][1], 'Adresse geändert') !== false, json_encode($GLOBALS['RLT_LOG']));
+$lineOf = function ($hub) { preg_match('/"name":"ConnectionStatusLine","caption":("(?:[^"\\\\]|\\\\.)*")/', $hub->GetConfigurationForm(), $m); return isset($m[1]) ? json_decode($m[1]) : ''; };
+$line = $lineOf($hl);
+check("Statuszeile bei Ausfall (TCP): Host, „noch keine“ gültige Antwort und Adress-Hinweis", strpos($line, '⚠️ Gerät unter 192.0.2.1:502 (Unit-ID 1) nicht erreichbar') === 0 && strpos($line, 'noch keine') !== false && strpos($line, 'Feste Adresse im Router empfohlen') !== false, $line);
 foreach ([2000 => 235, 2018 => 210, 2048 => 220, 2060 => 420, 2736 => 1234, 2351 => 80, 2353 => 75, 1992 => 1] as $addr => $val) { $hl->mb->holding[$addr] = [$val]; }
 $hl->mb->coils[5] = [0]; $hl->mb->coils[0] = [1];
 $hl->ReadValues();
@@ -795,7 +798,7 @@ $ok = (string)$statusEl($stat);
 check("RLTHub: erfolgreiche Antwort -> ✅ mit Ziel, Zeitstempel TT.MM.JJJJ und den übernommenen Werten samt Quelle", (bool)preg_match('/^✅ Verbunden mit 192\.0\.2\.10:502 \(Unit-ID 1\) — letzte gültige Antwort \d\d\.\d\d\.\d{4} \d\d:\d\d:\d\d Uhr\. Zuletzt gelesen \(Quelle: die Anlage\): Außenluft 23,5 °C, Zuluft 21,0 °C, Abluft 22,0 °C, Störung: ja\.$/u', $ok), $ok);
 check("RLTHub: der statische Ersatzsatz ist weg (kein „wird automatisch erkannt“/„sobald installiert“ im Verbindungs-Panel)", strpos(json_encode(json_decode($stat->GetConfigurationForm(), true)['elements'], JSON_UNESCAPED_UNICODE), 'sobald installiert') === false);
 $stat->mb = new FakeModbus(); $stat->ReadValues();
-check("RLTHub: danach Ausfall -> ⚠️ „letzte Abfrage fehlgeschlagen“ mit letzter gültiger Antwort", (bool)preg_match('/^⚠️ Verbunden mit 192\.0\.2\.10:502.*die letzte Abfrage ist aber fehlgeschlagen \(letzte gültige Antwort \d\d\.\d\d\.\d{4}/u', (string)$statusEl($stat)), (string)$statusEl($stat));
+check("RLTHub: danach Ausfall -> ⚠️ Gerät nicht erreichbar, mit Host, letzter gültiger Antwort und Adress-Hinweis", (bool)preg_match('/^⚠️ Gerät unter 192\.0\.2\.10:502.*nicht erreichbar oder keine gültige Antwort \(letzte gültige Antwort: \d\d\.\d\d\.\d{4}.*Feste Adresse im Router empfohlen/u', (string)$statusEl($stat)), (string)$statusEl($stat));
 $stat->formUpdates = [];
 $stat->TestConnection();
 $upd = null; foreach ($stat->formUpdates as $u) { if ($u[0] === 'ConnectionStatusLine') { $upd = $u; } }
